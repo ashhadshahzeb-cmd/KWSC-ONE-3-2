@@ -45,8 +45,6 @@ import { NotificationDropdown } from "@/components/NotificationDropdown";
 import { MobileMenu } from "@/components/MobileMenu";
 import { toast } from "sonner";
 
-const REQUIRED_TRACKING_PASSWORD = "gmqaBhK6@90";
-
 const SECTION_LABELS: Record<string, string> = {
   cfo: "CFO Office",
   cia: "CIA",
@@ -105,18 +103,6 @@ export default function PublicTracking() {
   const navigate = useNavigate();
   const { user } = useAuth();
 
-  // Authentication State with Session Persistence
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(() => {
-    try {
-      return sessionStorage.getItem("kwsc_tracking_auth") === "true";
-    } catch {
-      return false;
-    }
-  });
-  const [passwordInput, setPasswordInput] = useState("");
-  const [showPassword, setShowPassword] = useState(false);
-  const [passwordError, setPasswordError] = useState("");
-
   const [record, setRecord] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [copied, setCopied] = useState(false);
@@ -125,20 +111,6 @@ export default function PublicTracking() {
   const diaryNo = params.diaryNo || searchParams.get("diary") || "";
   const receivingNo = params["*"] || searchParams.get("receiving") || searchParams.get("code") || "";
   const genericQuery = searchParams.get("q") || "";
-
-  const handleUnlock = (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (passwordInput.trim() === REQUIRED_TRACKING_PASSWORD) {
-      setIsAuthenticated(true);
-      setPasswordError("");
-      try {
-        sessionStorage.setItem("kwsc_tracking_auth", "true");
-      } catch {}
-      toast.success("Security verified! Loading file details...");
-    } else {
-      setPasswordError("Incorrect password. Please enter the correct password.");
-    }
-  };
 
   const fetchRecord = async () => {
     setLoading(true);
@@ -251,12 +223,8 @@ export default function PublicTracking() {
   };
 
   useEffect(() => {
-    if (!isAuthenticated) {
-      setLoading(false);
-      return;
-    }
     fetchRecord();
-  }, [diaryNo, receivingNo, genericQuery, isAuthenticated]);
+  }, [diaryNo, receivingNo, genericQuery]);
 
   const handleCopyLink = () => {
     safeCopyToClipboard(window.location.href);
@@ -266,84 +234,6 @@ export default function PublicTracking() {
   };
 
   const EXPO_OUT = [0.16, 1, 0.3, 1] as any;
-
-  // ── Password Protection Lock Screen ──
-  if (!isAuthenticated) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-slate-100 to-slate-200 flex items-center justify-center p-4 font-sans">
-        <motion.div
-          initial={{ opacity: 0, y: 20, scale: 0.96 }}
-          animate={{ opacity: 1, y: 0, scale: 1 }}
-          transition={{ duration: 0.4, ease: EXPO_OUT }}
-          className="w-full max-w-sm bg-white p-7 rounded-[2.5rem] shadow-2xl border border-slate-200/80 text-center relative overflow-hidden"
-        >
-          {/* Top blue glow line */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500" />
-
-          {/* Security Icon */}
-          <div className="w-16 h-16 bg-blue-50 border border-blue-100 rounded-3xl flex items-center justify-center mx-auto mb-4 shadow-inner text-blue-600">
-            <Lock className="w-8 h-8 text-blue-600 stroke-[2.2]" />
-          </div>
-
-          <h2 className="text-xl font-black text-slate-900 tracking-tight mb-1">
-            Protected File Record
-          </h2>
-          <p className="text-xs font-semibold text-slate-500 mb-5">
-            Enter authorized security password to access live file details
-          </p>
-
-          {/* Quick Info Pill */}
-          {(diaryNo || receivingNo) && (
-            <div className="bg-slate-50 border border-slate-200 rounded-2xl p-2.5 mb-5 font-mono text-[11px] font-bold text-slate-700 flex justify-around">
-              {diaryNo && <span>Diary: <strong className="text-blue-700">{diaryNo}</strong></span>}
-              {receivingNo && <span>Receiving: <strong className="text-emerald-700">{receivingNo}</strong></span>}
-            </div>
-          )}
-
-          <form onSubmit={handleUnlock} className="space-y-4">
-            <div className="relative">
-              <input
-                type={showPassword ? "text" : "password"}
-                placeholder="Enter Password"
-                value={passwordInput}
-                autoFocus
-                onChange={(e) => {
-                  setPasswordInput(e.target.value);
-                  setPasswordError("");
-                }}
-                className="w-full h-12 bg-slate-50 border-2 border-slate-200 rounded-2xl px-4 pr-11 text-center font-bold text-slate-800 placeholder:text-slate-400 outline-none focus:border-blue-600 focus:bg-white transition-all text-sm tracking-wide font-mono"
-              />
-              <button
-                type="button"
-                onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 transition-colors"
-              >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-              </button>
-            </div>
-
-            {passwordError && (
-              <p className="text-xs font-bold text-red-600 bg-red-50 p-2 rounded-xl border border-red-200 animate-shake">
-                {passwordError}
-              </p>
-            )}
-
-            <Button
-              type="submit"
-              className="w-full h-12 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] text-white font-black rounded-2xl uppercase tracking-wider text-xs shadow-lg shadow-blue-600/30 transition-all font-mono gap-2"
-            >
-              <KeyRound className="w-4 h-4" />
-              Unlock Details
-            </Button>
-          </form>
-
-          <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mt-6 font-mono">
-            KW&amp;SC Official File Tracking
-          </p>
-        </motion.div>
-      </div>
-    );
-  }
 
   if (loading) {
     return (
