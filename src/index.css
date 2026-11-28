@@ -1509,3 +1509,11 @@ input[type="date"]:hover::-webkit-calendar-picker-indicator {
   .linked-record { page-break-after: always; }
   .linked-record * { page-break-inside: avoid; }
 }
+
+/* Auth page over video background: keep text pure white even in light theme */
+.auth-text-white,
+.auth-text-white:hover,
+.auth-text-white:focus {
+  color: #ffffff !important;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75) !important;
+}

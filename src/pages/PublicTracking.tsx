@@ -445,411 +445,81 @@ export default function PublicTracking() {
         </div>
       </header>
 
-      {/* Main Content Container */}
+      {/* Main Content Container: Document Photos Only */}
       <main className="max-w-2xl mx-auto px-4 pt-5 space-y-4">
-        
-        {/* ── 1. Hero Ticket Card ── */}
+        {/* Compact File Reference Header */}
         <motion.div
-          initial={{ opacity: 0, y: 15 }}
+          initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, ease: EXPO_OUT }}
-          className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 relative overflow-hidden"
+          transition={{ duration: 0.35, ease: EXPO_OUT }}
+          className="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 flex flex-wrap items-center justify-between gap-3"
         >
-          {/* Accent top gradient stripe */}
-          <div className="absolute top-0 left-0 right-0 h-1.5 bg-gradient-to-r from-blue-600 via-sky-500 to-emerald-500" />
-
-          <div className="flex items-center justify-between gap-2 mb-3 pt-1">
-            <Badge className="bg-blue-50 text-blue-700 hover:bg-blue-50 border-blue-200 text-[10px] font-black uppercase tracking-wider font-mono px-2.5 py-0.5 rounded-lg">
-              Official Token Record
-            </Badge>
-            {record.tracking_id && (
-              <span className="text-[10px] font-bold text-slate-400 font-mono tracking-tight">
-                {record.tracking_id}
-              </span>
-            )}
-          </div>
-
-          <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight leading-snug">
-            {record.subject}
-          </h1>
-
-          {/* Quick Dual Badge (CFO Diary & Receiving) */}
-          <div className="grid grid-cols-2 gap-3 mt-4 pt-4 border-t border-slate-100">
-            <div className="bg-blue-50/80 rounded-2xl p-3 border border-blue-100">
-              <span className="text-[10px] font-black text-blue-800 uppercase tracking-wider block font-mono">
-                CFO Diary No
-              </span>
-              <p className="text-sm md:text-base font-black text-slate-900 font-mono mt-0.5 tracking-tight break-all">
-                {record.cfo_diary_number || "—"}
-              </p>
+          <div className="flex items-center gap-4 font-mono text-xs">
+            <div>
+              <span className="text-[10px] font-bold text-slate-400 uppercase block">CFO Diary No</span>
+              <strong className="text-blue-700 font-black">{record.cfo_diary_number || "—"}</strong>
             </div>
-            <div className="bg-emerald-50/80 rounded-2xl p-3 border border-emerald-100">
-              <span className="text-[10px] font-black text-emerald-800 uppercase tracking-wider block font-mono">
-                Receiving No
-              </span>
-              <p className="text-sm md:text-base font-black text-slate-900 font-mono mt-0.5 tracking-tight break-all">
-                {record.receiving_number || "—"}
-              </p>
+            <div className="h-6 w-px bg-slate-200" />
+            <div>
+              <span className="text-[10px] font-bold text-slate-400 uppercase block">Receiving No</span>
+              <strong className="text-emerald-700 font-black">{record.receiving_number || "—"}</strong>
             </div>
           </div>
+          <Badge className="bg-sky-50 text-sky-700 border-sky-200 text-[10px] font-black uppercase tracking-wider font-mono">
+            Document Photos ({record.file_images?.length || 0})
+          </Badge>
         </motion.div>
 
-        {/* ── 2. Live Movement / Section Status ── */}
+        {/* Document Photos Gallery */}
         <motion.div
           initial={{ opacity: 0, y: 15 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.4, delay: 0.05, ease: EXPO_OUT }}
-          className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80"
-        >
-          <div className="flex items-center gap-2 mb-3">
-            <div className="w-8 h-8 rounded-xl bg-blue-50 flex items-center justify-center text-blue-600">
-              <MapPin className="w-4 h-4" />
-            </div>
-            <div>
-              <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider font-mono">
-                Current Location &amp; Status
-              </h3>
-              <p className="text-[11px] text-slate-400 font-medium">Departmental Movement</p>
-            </div>
-          </div>
-
-          <div className="bg-slate-50 rounded-2xl p-4 border border-slate-200/60 flex items-center justify-between">
-            <div>
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block font-mono">
-                Currently Marked To
-              </span>
-              <p className="text-base font-black text-blue-700 tracking-tight font-mono mt-0.5">
-                {getSectionName(record.forward_to)}
-              </p>
-              {record.additional_mark_to && (
-                <p className="text-xs font-bold text-purple-700 mt-1 font-mono">
-                  + Also Marked To: {getSectionName(record.additional_mark_to)}
-                </p>
-              )}
-            </div>
-            <div className="w-10 h-10 rounded-full bg-blue-600 text-white flex items-center justify-center shadow-md shadow-blue-500/20">
-              <Building2 className="w-5 h-5" />
-            </div>
-          </div>
-
-          {record.handover_person_name && (
-            <div className="mt-3 flex items-center gap-2 text-xs font-bold text-slate-600 bg-slate-50/60 p-2.5 rounded-xl border border-slate-100 font-mono">
-              <UserCheck className="w-4 h-4 text-emerald-600 shrink-0" />
-              <span>Handover Person / Custodian: <strong className="text-slate-800">{record.handover_person_name}</strong></span>
-            </div>
-          )}
-        </motion.div>
-
-        {/* ── 3. Financial Amount Card (if Amount > 0) ── */}
-        {(record.amount > 0 || record.gross_amount > 0) && (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.1, ease: EXPO_OUT }}
-            className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-3xl p-5 text-white shadow-lg shadow-emerald-700/10"
-          >
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xs font-black uppercase tracking-widest text-emerald-100 font-mono flex items-center gap-1.5">
-                <DollarSign className="w-4 h-4" /> Net Verified Amount
-              </span>
-              <Badge className="bg-white/20 text-white hover:bg-white/20 border-none text-[10px] font-black uppercase font-mono">
-                Verified
-              </Badge>
-            </div>
-            <p className="text-2xl md:text-3xl font-black tracking-tight font-mono">
-              PKR {record.amount.toLocaleString()}
-            </p>
-
-            {(record.gross_amount > 0 || record.deduction > 0) && (
-              <div className="grid grid-cols-2 gap-3 mt-4 pt-3 border-t border-white/20 text-xs font-mono">
-                {record.gross_amount > 0 && (
-                  <div>
-                    <span className="text-white/70 text-[10px] block">Gross Amount:</span>
-                    <strong className="text-white">PKR {record.gross_amount.toLocaleString()}</strong>
-                  </div>
-                )}
-                {record.deduction > 0 && (
-                  <div>
-                    <span className="text-white/70 text-[10px] block">Deduction:</span>
-                    <strong className="text-white">PKR {record.deduction.toLocaleString()}</strong>
-                  </div>
-                )}
-              </div>
-            )}
-          </motion.div>
-        )}
-
-        {/* ── 4. Complete File Details Breakdown ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.15, ease: EXPO_OUT }}
           className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4"
         >
-          <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-xl bg-purple-50 flex items-center justify-center text-purple-600">
-              <FileText className="w-4 h-4" />
+          <div className="flex items-center justify-between pb-2 border-b border-slate-100">
+            <div className="flex items-center gap-2">
+              <div className="w-8 h-8 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600">
+                <Eye className="w-4 h-4" />
+              </div>
+              <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider font-mono">
+                Document Photos ({record.file_images?.length || 0})
+              </h3>
             </div>
-            <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider font-mono">
-              Complete File Details
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs font-mono">
-            {/* Category */}
-            <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-              <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                <FolderTree className="w-3 h-3 text-blue-500" /> Category
-              </span>
-              <p className="text-sm font-black text-slate-800 capitalize mt-0.5">
-                {record.mainCategory ? record.mainCategory.replace(/_/g, " ") : "General"}
-                {record.subCategory && ` / ${record.subCategory.replace(/_/g, " ")}`}
-              </p>
-            </div>
-
-            {/* File Purpose */}
-            {record.file_purpose && (
-              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                  <Tag className="w-3 h-3 text-emerald-500" /> File Purpose
-                </span>
-                <p className="text-sm font-black text-slate-800 mt-0.5">
-                  {record.file_purpose}
-                </p>
-              </div>
-            )}
-
-            {/* Received From / Vendor / Payee */}
-            {record.received_from && (
-              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100 sm:col-span-2">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                  <Users className="w-3 h-3 text-purple-500" /> Received From / Vendor / Payee
-                </span>
-                <p className="text-sm font-black text-purple-950 mt-0.5">
-                  {record.received_from}
-                  {record.vendor_number && (
-                    <span className="text-xs font-bold text-purple-700 ml-2">
-                      (Vendor #{record.vendor_number})
-                    </span>
-                  )}
-                </p>
-              </div>
-            )}
-
-            {/* Department / Employee No */}
-            {record.department_number && (
-              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                  <Building className="w-3 h-3 text-amber-500" /> Dept / Employee No
-                </span>
-                <p className="text-sm font-black text-slate-800 mt-0.5">
-                  {record.department_number}
-                </p>
-              </div>
-            )}
-
-            {/* Budget Code */}
-            {record.budget_code && (
-              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                  <Hash className="w-3 h-3 text-blue-500" /> Budget Code
-                </span>
-                <p className="text-sm font-black text-slate-800 mt-0.5">
-                  {record.budget_code}
-                  {record.sub_budget_head && ` (${record.sub_budget_head})`}
-                </p>
-              </div>
-            )}
-
-            {/* Vehicle No */}
-            {record.vehicle_no && (
-              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                  <Truck className="w-3 h-3 text-orange-500" /> Vehicle No
-                </span>
-                <p className="text-sm font-black text-slate-800 mt-0.5">
-                  {record.vehicle_no}
-                </p>
-              </div>
-            )}
-
-            {/* Voucher Code */}
-            {record.voucher_code && (
-              <div className="bg-slate-50 p-3 rounded-2xl border border-slate-100">
-                <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block flex items-center gap-1">
-                  <FileText className="w-3 h-3 text-teal-500" /> Voucher Code
-                </span>
-                <p className="text-sm font-black text-slate-800 mt-0.5">
-                  {record.voucher_code}
-                </p>
-              </div>
+            {record.file_images && record.file_images.length > 0 && (
+              <span className="text-[10px] font-bold text-slate-400 font-mono">Tap photo to zoom</span>
             )}
           </div>
 
-          {/* Remarks */}
-          {record.remarks && (
-            <div className="bg-amber-50/60 p-3.5 rounded-2xl border border-amber-200/60 text-xs font-mono">
-              <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider block mb-1">
-                Remarks / Instructions
-              </span>
-              <p className="text-slate-800 font-medium whitespace-pre-wrap">
-                {record.remarks}
-              </p>
-            </div>
-          )}
-        </motion.div>
-
-        {/* ── 5. Important Dates Card ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.2, ease: EXPO_OUT }}
-          className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3"
-        >
-          <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-xl bg-emerald-50 flex items-center justify-center text-emerald-600">
-              <Calendar className="w-4 h-4" />
-            </div>
-            <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider font-mono">
-              Record Timeline Dates
-            </h3>
-          </div>
-
-          <div className="grid grid-cols-2 gap-3 text-xs font-mono">
-            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Inward Date</span>
-              <p className="font-bold text-slate-900 mt-0.5">{formatDate(record.inward_date)}</p>
-            </div>
-            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Outward Date</span>
-              <p className="font-bold text-slate-900 mt-0.5">{formatDate(record.outward_date)}</p>
-            </div>
-            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Date of Signature</span>
-              <p className="font-bold text-slate-900 mt-0.5">{formatDate(record.date_of_sign)}</p>
-            </div>
-            <div className="p-3 bg-slate-50 rounded-2xl border border-slate-100">
-              <span className="text-[10px] text-slate-400 uppercase font-bold block">Printed Date</span>
-              <p className="font-bold text-slate-900 mt-0.5">{formatDate(record.print_date)}</p>
-            </div>
-          </div>
-        </motion.div>
-
-        {/* ── 6. Attached Document Images (Photos) ── */}
-        {record.file_images && record.file_images.length > 0 && (
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.4, delay: 0.25, ease: EXPO_OUT }}
-            className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-3"
-          >
-            <div className="flex items-center justify-between pb-2 border-b border-slate-100">
-              <div className="flex items-center gap-2">
-                <div className="w-8 h-8 rounded-xl bg-sky-50 flex items-center justify-center text-sky-600">
-                  <Eye className="w-4 h-4" />
-                </div>
-                <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider font-mono">
-                  Attached Document Images ({record.file_images.length})
-                </h3>
-              </div>
-              <span className="text-[10px] font-bold text-slate-400 font-mono">Click to preview</span>
-            </div>
-
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-3 pt-1">
+          {record.file_images && record.file_images.length > 0 ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
               {record.file_images.map((imgUrl: string, idx: number) => (
                 <div
                   key={idx}
                   onClick={() => setPreviewImage(imgUrl)}
-                  className="group relative aspect-square rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
+                  className="group relative rounded-2xl overflow-hidden border border-slate-200 bg-slate-100 cursor-pointer shadow-sm hover:shadow-md transition-shadow"
                 >
                   <img
                     src={imgUrl}
-                    alt={`Attached Document ${idx + 1}`}
-                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                    alt={`Document Photo ${idx + 1}`}
+                    className="w-full h-64 object-contain bg-slate-950/5 group-hover:scale-[1.02] transition-transform duration-300"
                   />
-                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-colors flex items-center justify-center">
-                    <Eye className="w-5 h-5 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" />
+                  <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-colors flex items-center justify-center">
+                    <Eye className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-opacity drop-shadow-md" />
                   </div>
-                  <span className="absolute bottom-1 right-1 bg-black/60 text-white text-[9px] px-1.5 py-0.5 rounded font-mono font-bold">
-                    #{idx + 1}
+                  <span className="absolute bottom-2 right-2 bg-black/70 text-white text-[10px] px-2 py-0.5 rounded-md font-mono font-bold">
+                    Photo #{idx + 1}
                   </span>
                 </div>
               ))}
             </div>
-          </motion.div>
-        )}
-
-        {/* ── 7. Activity & Movement Log ── */}
-        <motion.div
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.4, delay: 0.3, ease: EXPO_OUT }}
-          className="bg-white rounded-3xl p-5 shadow-sm border border-slate-200/80 space-y-4"
-        >
-          <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-            <div className="w-8 h-8 rounded-xl bg-slate-100 flex items-center justify-center text-slate-700">
-              <History className="w-4 h-4" />
-            </div>
-            <h3 className="text-xs font-black text-slate-900 uppercase tracking-wider font-mono">
-              Activity &amp; Movement History
-            </h3>
-          </div>
-
-          {historyList.length > 0 ? (
-            <div className="space-y-3 font-mono">
-              {historyList.map((step: any, idx: number) => (
-                <div
-                  key={idx}
-                  className="flex items-start gap-3 p-3 bg-slate-50/80 rounded-2xl border border-slate-100"
-                >
-                  <div className="w-7 h-7 rounded-full bg-blue-600 text-white flex items-center justify-center text-[10px] font-black shrink-0 mt-0.5 shadow-sm">
-                    {idx + 1}
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <div className="flex items-center justify-between gap-2 flex-wrap">
-                      <span className="text-xs font-black text-slate-900 uppercase tracking-tight">
-                        {step.action || step.processed_by || "Movement"}
-                      </span>
-                      <span className="text-[10px] font-bold text-slate-400">
-                        {formatDate(step.date || step.timestamp)} {formatTime(step.date || step.timestamp)}
-                      </span>
-                    </div>
-
-                    {(step.from || step.to) && (
-                      <p className="text-[11px] font-bold text-blue-700 mt-1">
-                        {step.from && <span>From: {getSectionName(step.from)} </span>}
-                        {step.to && <span>&rarr; To: {getSectionName(step.to)}</span>}
-                      </p>
-                    )}
-
-                    {step.remarks && (
-                      <p className="text-xs text-slate-600 mt-1 italic">
-                        "{step.remarks}"
-                      </p>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
           ) : (
-            <div className="text-center py-6 text-slate-400 font-mono text-xs">
-              <ShieldCheck className="w-8 h-8 mx-auto mb-2 opacity-30 text-slate-500" />
-              File registered successfully with official verification.
+            <div className="text-center py-12 text-slate-400 font-mono text-xs">
+              <FileText className="w-10 h-10 mx-auto mb-2 opacity-30 text-slate-500" />
+              No document photos uploaded for this file.
             </div>
           )}
         </motion.div>
-
-        {/* Action Button: Track another file */}
-        <div className="pt-2 pb-6 text-center">
-          <Button
-            onClick={() => navigate("/track")}
-            variant="outline"
-            className="rounded-2xl border-slate-300 text-slate-700 font-bold text-xs px-6 py-2.5 hover:bg-white shadow-sm font-mono"
-          >
-            &larr; Track Another File
-          </Button>
-        </div>
-
       </main>
 
       {/* Full-Screen Image Lightbox Modal */}

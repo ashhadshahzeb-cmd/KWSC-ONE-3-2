@@ -1,10 +1,10 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { supabase } from '@/integrations/supabase/client';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { toast } from 'sonner';
-import { LogIn, UserPlus, Mail, Lock, User as UserIcon, Loader2, ArrowLeft, Shield, FileText, BarChart3, Users } from 'lucide-react';
+import { LogIn, UserPlus, Mail, Lock, User as UserIcon, Loader2, Shield, Eye, EyeOff } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { motion, AnimatePresence } from 'framer-motion';
 import { QRCodeSVG } from 'qrcode.react';
@@ -16,6 +16,7 @@ export default function AuthPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
   
   // MFA States
   const [mfaStep, setMfaStep] = useState<'none' | 'enroll' | 'verify'>('none');
@@ -26,6 +27,18 @@ export default function AuthPage() {
   const navigate = useNavigate();
   const { localSignIn } = useAuth();
   const { isGlobal2FAEnabled } = useAppConfig();
+
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    if (videoRef.current) {
+      videoRef.current.defaultMuted = true;
+      videoRef.current.muted = true;
+      videoRef.current.play().catch(err => {
+        console.warn("Video autoplay prevented:", err);
+      });
+    }
+  }, []);
 
   const handleAuth = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -196,291 +209,233 @@ export default function AuthPage() {
     visible: { opacity: 1, y: 0, transition: { type: "spring", stiffness: 300, damping: 24 } }
   };
 
-  const features = [
-    { icon: FileText, title: 'File Tracking', desc: 'Track inward & outward files across all departments' },
-    { icon: BarChart3, title: 'Financial Analytics', desc: 'Real-time budget monitoring and expenditure reports' },
-    { icon: Users, title: 'HRMS Integration', desc: 'Employee management, attendance & payroll system' },
-    { icon: Shield, title: 'Secure Access', desc: 'Role-based access control with 2FA authentication' },
-  ];
-
   return (
-    <div className="min-h-screen w-full flex bg-white overflow-hidden">
-      
-      {/* Left Side: Form Container */}
-      <div className="w-full lg:w-[48%] flex flex-col relative z-10 bg-white">
-        
-        {/* Back Button */}
-        <div className="absolute top-6 left-6 md:top-8 md:left-8">
-          <Button 
-            variant="ghost" 
-            className="text-slate-500 hover:text-[#1e3a8a] hover:bg-blue-50"
-            onClick={() => navigate('/')}
-          >
-            <ArrowLeft className="w-5 h-5 mr-2" />
-            Back to Home
-          </Button>
+    <div className="min-h-screen w-full flex flex-col justify-between overflow-x-hidden relative bg-slate-950 font-sans">
+      {/* Background Video */}
+      <video
+        ref={videoRef}
+        autoPlay
+        loop
+        muted
+        playsInline
+        preload="auto"
+        className="absolute inset-0 w-full h-full object-cover z-0 pointer-events-none"
+      >
+        <source src="/home.mp4" type="video/mp4" />
+      </video>
+
+      {/* Modern Cinematic Overlay */}
+      <div className="absolute inset-0 bg-slate-900/30 backdrop-blur-[1px] pointer-events-none z-0" />
+      <div className="absolute inset-0 bg-gradient-to-t from-slate-950/30 via-transparent to-slate-950/20 pointer-events-none z-0" />
+
+      {/* Top Bar Navigation */}
+      <header className="relative z-10 w-full flex items-center justify-end px-6 sm:px-10 pt-6 sm:pt-8 max-w-7xl mx-auto">
+        <div className="hidden sm:flex items-center gap-2.5 text-xs font-semibold text-white/80 bg-white/10 backdrop-blur-md px-4 py-2 rounded-full border border-white/15 shadow-lg">
+          <Shield className="w-3.5 h-3.5 text-blue-400" />
+          <span>KW&SC Official Portal • Government of Sindh</span>
         </div>
+      </header>
 
-        <div className="flex-1 flex flex-col justify-center px-8 sm:px-16 lg:px-20 max-w-2xl mx-auto w-full pt-20">
-          <motion.div
-            initial="hidden"
-            animate="visible"
-            variants={containerVariants}
-            className="w-full"
-          >
-            {/* Header */}
-            <motion.div variants={itemVariants} className="mb-10">
-              <div className="flex items-center gap-3 mb-8">
-                <img src="/kwsc-logo.png" alt="KWSC" className="w-12 h-12 object-contain" />
-                <div className="flex flex-col">
-                  <span className="text-2xl font-black text-[#1e3a8a] leading-tight tracking-tight">KW&SC</span>
-                  <span className="text-xs font-bold text-[#1e3a8a]/60 uppercase tracking-widest">One Window Portal</span>
-                </div>
-              </div>
-              <h1 className="text-4xl sm:text-5xl font-black text-[#1e3a8a] tracking-tight mb-3">
-                {mfaStep !== 'none' ? 'Two-Factor Auth' : isLogin ? 'Welcome Back' : 'Create Account'}
-              </h1>
-              <p className="text-slate-500 text-lg">
-                {mfaStep === 'enroll' 
-                  ? 'Scan the QR code with your Authenticator app' 
-                  : mfaStep === 'verify'
-                  ? 'Enter the 6-digit code from your Authenticator app'
-                  : isLogin 
-                  ? 'Sign in to your One Window Facility dashboard' 
-                  : 'Join the enterprise management system'}
-              </p>
-            </motion.div>
+      {/* Center: Frosted Glass Login Card */}
+      <main className="relative z-10 flex-1 flex items-center justify-center px-4 py-8">
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          variants={containerVariants}
+          className="w-full max-w-[460px] bg-slate-900/30 backdrop-blur-[2px] border border-white/10 shadow-[0_20px_60px_rgba(0,0,0,0.6)] rounded-3xl p-7 sm:p-10 relative overflow-hidden"
+        >
+          {/* Top Decorative Ambient Glow Line */}
+          <div className="absolute top-0 left-1/2 -translate-x-1/2 w-48 h-1 bg-gradient-to-r from-transparent via-blue-500 to-transparent rounded-full opacity-80" />
 
-            {/* Form */}
-            {mfaStep !== 'none' ? (
-              <form onSubmit={handleMfaVerify} className="space-y-5">
-                {mfaStep === 'enroll' && qrCodeData && (
-                  <motion.div variants={itemVariants} className="flex flex-col items-center justify-center p-6 bg-slate-50 border border-slate-200 rounded-2xl mb-6 w-fit mx-auto">
-                    <QRCodeSVG value={qrCodeData} size={200} />
-                  </motion.div>
-                )}
-                
-                <motion.div variants={itemVariants} className="space-y-1.5">
-                  <div className="relative group">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-[#1e3a8a] transition-colors" />
-                    <Input 
-                      id="mfaCode" 
-                      type="text" 
-                      placeholder="6-digit Authenticator Code"
-                      className="pl-12 h-14 bg-slate-50 border-slate-200 text-[#1e3a8a] placeholder:text-slate-400 focus-visible:ring-[#1e3a8a]/30 focus-visible:border-[#1e3a8a]/50 rounded-xl transition-all text-base text-center tracking-widest text-2xl font-mono" 
-                      required 
-                      value={mfaCode}
-                      onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    />
-                  </div>
-                </motion.div>
-
-                <motion.div variants={itemVariants} className="pt-2">
-                  <Button 
-                    className="w-full h-14 bg-[#1e3a8a] hover:bg-[#172554] text-white text-lg font-bold rounded-xl shadow-lg shadow-blue-900/15 transition-all hover:scale-[1.02] active:scale-[0.98]" 
-                    disabled={loading || mfaCode.length < 6}
-                  >
-                    {loading ? (
-                      <Loader2 className="w-5 h-5 animate-spin mr-2" />
-                    ) : (
-                      <Lock className="w-5 h-5 mr-2" />
-                    )}
-                    Verify & Access
-                  </Button>
-                </motion.div>
-                
-                <div className="text-center mt-4">
-                   <button 
-                     type="button"
-                     onClick={() => setMfaStep('none')}
-                     className="text-sm font-medium text-slate-400 hover:text-[#1e3a8a] transition-colors"
-                   >
-                     Cancel & Return to Login
-                   </button>
-                </div>
-              </form>
-            ) : (
-              <form onSubmit={handleAuth} className="space-y-5">
-                <AnimatePresence mode="wait">
-                  {!isLogin && (
-                    <motion.div 
-                      key="name"
-                      initial={{ opacity: 0, height: 0, overflow: 'hidden' }}
-                      animate={{ opacity: 1, height: 'auto', overflow: 'visible' }}
-                      exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
-                      transition={{ duration: 0.3 }}
-                      className="space-y-1.5"
-                    >
-                      <div className="relative group">
-                        <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-[#1e3a8a] transition-colors" />
-                        <Input 
-                          id="name" 
-                          placeholder="Full Name" 
-                          className="pl-12 h-14 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#1e3a8a]/30 focus-visible:border-[#1e3a8a]/50 rounded-xl transition-all text-base" 
-                          required={!isLogin}
-                          value={fullName}
-                          onChange={(e) => setFullName(e.target.value)}
-                        />
-                      </div>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                <motion.div variants={itemVariants} className="space-y-1.5">
-                  <div className="relative group">
-                    <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-[#1e3a8a] transition-colors" />
-                    <Input 
-                      id="email" 
-                      type="email" 
-                      placeholder="Email Address" 
-                      className="pl-12 h-14 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#1e3a8a]/30 focus-visible:border-[#1e3a8a]/50 rounded-xl transition-all text-base" 
-                      required 
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                    />
-                  </div>
-                </motion.div>
-
-                <motion.div variants={itemVariants} className="space-y-1.5">
-                  <div className="relative group">
-                    <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-[#1e3a8a] transition-colors" />
-                    <Input 
-                      id="password" 
-                      type="password" 
-                      placeholder="Password"
-                      className="pl-12 h-14 bg-slate-50 border-slate-200 text-slate-900 placeholder:text-slate-400 focus-visible:ring-[#1e3a8a]/30 focus-visible:border-[#1e3a8a]/50 rounded-xl transition-all text-base" 
-                      required 
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                    />
-                  </div>
-                  {isLogin && (
-                    <div className="flex justify-end pt-2">
-                      <button type="button" onClick={handleForgotPassword} className="text-sm font-medium text-slate-400 hover:text-[#1e3a8a] transition-colors">
-                        Forgot Password?
-                      </button>
-                    </div>
-                  )}
-                </motion.div>
-
-                <motion.div variants={itemVariants} className="pt-2">
-                  <Button 
-                    className="w-full h-14 bg-[#1e3a8a] hover:bg-[#172554] text-white text-lg font-bold rounded-xl shadow-lg shadow-blue-900/15 transition-all hover:scale-[1.02] active:scale-[0.98]" 
-                    disabled={loading}
-                    style={{ color: '#ffffff' }}
-                  >
-                    {loading ? (
-                      <Loader2 className="w-5 h-5 animate-spin mr-2" style={{ color: '#ffffff' }} />
-                    ) : isLogin ? (
-                      <LogIn className="w-5 h-5 mr-2" style={{ color: '#ffffff' }} />
-                    ) : (
-                      <UserPlus className="w-5 h-5 mr-2" style={{ color: '#ffffff' }} />
-                    )}
-                    <span style={{ color: '#ffffff' }}>{isLogin ? 'Access Portal' : 'Register Account'}</span>
-                  </Button>
-                </motion.div>
-              </form>
-            )}
-
-            {mfaStep === 'none' && (
-              <motion.div variants={itemVariants} className="mt-8 text-center">
-                <p className="text-base text-slate-500">
-                  {isLogin ? "Don't have an account?" : "Already have an account?"}{' '}
-                  <button 
-                    type="button" 
-                    onClick={() => {
-                      setIsLogin(!isLogin);
-                      setFullName('');
-                      setPassword('');
-                    }}
-                    className="font-bold text-[#1e3a8a] hover:text-[#172554] transition-colors hover:underline underline-offset-4"
-                  >
-                    {isLogin ? 'Register' : 'Sign In'}
-                  </button>
-                </p>
-              </motion.div>
-            )}
-
-          </motion.div>
-        </div>
-        
-        {/* Footer Text */}
-        <div className="p-8 text-center text-sm text-slate-400 font-medium">
-          &copy; {new Date().getFullYear()} Karachi Water & Sewerage Corporation
-        </div>
-      </div>
-
-      {/* Right Side: Brand Visual Panel */}
-      <div className="hidden lg:flex lg:w-[52%] relative bg-[#1e3a8a] flex-col justify-between items-center overflow-hidden py-10 px-8">
-        {/* Decorative Elements */}
-        <div className="absolute top-0 right-0 w-96 h-96 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-        <div className="absolute bottom-0 left-0 w-80 h-80 bg-white/5 rounded-full translate-y-1/2 -translate-x-1/2 pointer-events-none" />
-        <div className="absolute top-1/4 left-1/4 w-64 h-64 bg-white/[0.03] rounded-full pointer-events-none" />
-        
-        {/* Grid Pattern */}
-        <div className="absolute inset-0 opacity-[0.04] pointer-events-none" style={{
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px)',
-          backgroundSize: '40px 40px'
-        }} />
-
-        {/* Content */}
-        <div className="relative z-10 w-full max-w-lg my-auto flex flex-col justify-center">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2, duration: 0.6 }}
-            className="text-center mb-8"
-          >
-            <div className="w-16 h-16 rounded-2xl flex items-center justify-center mx-auto mb-4 backdrop-blur-sm border border-white/20" style={{ backgroundColor: 'rgba(255, 255, 255, 0.15)' }}>
-              <img src="/kwsc-logo.png" alt="KWSC" className="w-11 h-11 object-contain" />
+          {/* Header */}
+          <motion.div variants={itemVariants} className="text-center mb-7">
+            <div className="w-16 h-16 rounded-2xl bg-white/10 backdrop-blur-md border border-white/20 flex items-center justify-center mx-auto mb-4 shadow-inner shadow-white/10">
+              <img src="/kwsc-logo.png" alt="KWSC" className="w-11 h-11 object-contain drop-shadow" />
             </div>
-            <h2 className="text-3xl font-black mb-2 tracking-tight" style={{ color: '#ffffff' }}>
+            <span className="text-xs font-bold auth-text-white uppercase tracking-widest block mb-1">
               One Window Facility
-            </h2>
-            <p className="text-sm md:text-base leading-relaxed max-w-md mx-auto" style={{ color: '#dbeafe' }}>
-              Unified enterprise portal for File Tracking, Finance & HRMS management
+            </span>
+            <h1 className="text-3xl font-extrabold auth-text-white tracking-tight mb-2">
+              {mfaStep !== 'none' ? 'Two-Factor Auth' : isLogin ? 'Welcome Back' : 'Create Account'}
+            </h1>
+            <p className="text-sm auth-text-white font-normal leading-relaxed">
+              {mfaStep === 'enroll' 
+                ? 'Scan the QR code with your Authenticator app' 
+                : mfaStep === 'verify'
+                ? 'Enter the 6-digit code from your Authenticator app'
+                : isLogin 
+                ? 'Sign in to access your enterprise dashboard' 
+                : 'Join the enterprise management system'}
             </p>
           </motion.div>
 
-          {/* Feature Cards */}
-          <div className="grid grid-cols-2 gap-3.5">
-            {features.map((feature, index) => (
-              <motion.div
-                key={feature.title}
-                initial={{ opacity: 0, y: 15 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 + index * 0.08, duration: 0.4 }}
-                className="rounded-xl p-3.5 border border-white/20 transition-all duration-200"
-                style={{ backgroundColor: 'rgba(23, 37, 84, 0.65)' }}
-              >
-                <feature.icon className="w-6 h-6 mb-2" strokeWidth={2} style={{ color: '#ffffff' }} />
-                <h3 className="font-bold text-sm mb-1" style={{ color: '#ffffff' }}>{feature.title}</h3>
-                <p className="text-xs leading-relaxed" style={{ color: '#bfdbfe' }}>{feature.desc}</p>
+          {/* Form */}
+          {mfaStep !== 'none' ? (
+            <form onSubmit={handleMfaVerify} className="space-y-4">
+              {mfaStep === 'enroll' && qrCodeData && (
+                <motion.div variants={itemVariants} className="flex flex-col items-center justify-center p-5 bg-white/95 rounded-2xl mb-4 w-fit mx-auto shadow-md">
+                  <QRCodeSVG value={qrCodeData} size={180} />
+                </motion.div>
+              )}
+              
+              <motion.div variants={itemVariants} className="space-y-1.5">
+                <div className="relative group">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-blue-400 transition-colors" />
+                  <Input 
+                    id="mfaCode" 
+                    type="text" 
+                    placeholder="6-digit Code"
+                    className="pl-12 h-13 bg-white/10 border-white/15 text-white placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500/50 rounded-xl transition-all text-center tracking-widest text-2xl font-mono shadow-inner" 
+                    required 
+                    value={mfaCode}
+                    onChange={(e) => setMfaCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+                  />
+                </div>
               </motion.div>
-            ))}
+
+              <motion.div variants={itemVariants} className="pt-2">
+                <Button 
+                  className="w-full h-13 bg-gradient-to-r from-blue-600 via-blue-500 to-indigo-600 hover:from-blue-500 hover:to-indigo-500 text-white font-bold text-base rounded-xl shadow-lg shadow-blue-600/30 hover:shadow-blue-600/50 hover:scale-[1.01] active:scale-[0.99] transition-all" 
+                  disabled={loading || mfaCode.length < 6}
+                >
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 animate-spin mr-2" />
+                  ) : (
+                    <Lock className="w-5 h-5 mr-2" />
+                  )}
+                  Verify & Access
+                </Button>
+              </motion.div>
+              
+              <div className="text-center mt-3">
+                 <button 
+                   type="button"
+                   onClick={() => setMfaStep('none')}
+                   className="text-xs font-semibold auth-text-white transition-colors"
+                 >
+                   Cancel & Return to Login
+                 </button>
+              </div>
+            </form>
+          ) : (
+            <form onSubmit={handleAuth} className="space-y-4">
+              <AnimatePresence mode="wait">
+                {!isLogin && (
+                  <motion.div 
+                    key="name"
+                    initial={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                    animate={{ opacity: 1, height: 'auto', overflow: 'visible' }}
+                    exit={{ opacity: 0, height: 0, overflow: 'hidden' }}
+                    transition={{ duration: 0.3 }}
+                    className="space-y-1.5"
+                  >
+                    <div className="relative group">
+                      <UserIcon className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-blue-400 transition-colors" />
+                      <Input 
+                        id="name" 
+                        placeholder="Full Name" 
+                        className="pl-12 h-13 bg-white/10 border-white/15 text-slate-900 placeholder:text-slate-600 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500/50 rounded-xl transition-all text-sm shadow-inner" 
+                        required={!isLogin}
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
+                      />
+                    </div>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              <motion.div variants={itemVariants} className="space-y-1.5">
+                <div className="relative group">
+                  <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-blue-400 transition-colors" />
+                  <Input 
+                    id="email" 
+                    type="email" 
+                    placeholder="Email Address" 
+                    className="pl-12 h-13 bg-white/10 border-white/15 text-slate-900 placeholder:text-slate-600 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500/50 rounded-xl transition-all text-sm shadow-inner" 
+                    required 
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                  />
+                </div>
+              </motion.div>
+
+              <motion.div variants={itemVariants} className="space-y-1.5">
+                <div className="relative group">
+                  <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400 group-focus-within:text-blue-400 transition-colors" />
+                  <Input 
+                    id="password" 
+                    type={showPassword ? "text" : "password"}
+                    placeholder="Password"
+                    className="pl-12 pr-12 h-13 bg-white/10 border-white/15 text-white placeholder:text-slate-400 focus-visible:ring-2 focus-visible:ring-blue-500 focus-visible:border-blue-500/50 rounded-xl transition-all text-sm shadow-inner" 
+                    required 
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword(!showPassword)}
+                    className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white transition-colors"
+                  >
+                    {showPassword ? <EyeOff className="w-5 h-5" /> : <Eye className="w-5 h-5" />}
+                  </button>
+                </div>
+                {isLogin && (
+                  <div className="flex justify-end pt-1">
+                    <button type="button" onClick={handleForgotPassword} className="text-xs font-medium auth-text-white transition-colors">
+                      Forgot Password?
+                    </button>
+                  </div>
+                )}
+              </motion.div>
+
+              <motion.div variants={itemVariants} className="pt-2">
+                <Button 
+                  className="w-full h-13 bg-blue-600 hover:bg-blue-500 text-white font-bold rounded-xl shadow-md transition-colors flex items-center justify-center gap-2" 
+                  disabled={loading}
+                >
+                  {loading ? (
+                    <Loader2 className="w-5 h-5 animate-spin" />
+                  ) : isLogin ? (
+                    <LogIn className="w-5 h-5" />
+                  ) : (
+                    <UserPlus className="w-5 h-5" />
+                  )}
+                  <span>{isLogin ? 'Access Portal' : 'Register Account'}</span>
+                </Button>
+              </motion.div>
+            </form>
+          )}
+
+          {mfaStep === 'none' && (
+            <motion.div variants={itemVariants} className="mt-6 text-center">
+              <p className="text-sm auth-text-white font-normal">
+                {isLogin ? "Don't have an account?" : "Already have an account?"}{' '}
+                <button 
+                  type="button" 
+                  onClick={() => {
+                    setIsLogin(!isLogin);
+                    setFullName('');
+                    setPassword('');
+                  }}
+                  className="font-bold auth-text-white hover:underline transition-colors"
+                >
+                  {isLogin ? 'Register' : 'Sign In'}
+                </button>
+              </p>
+            </motion.div>
+          )}
+
+          {/* Card Footer Text */}
+          <div className="mt-6 pt-4 text-center text-xs auth-text-white font-medium border-t border-white/10">
+            &copy; {new Date().getFullYear()} Karachi Water & Sewerage Corporation
           </div>
-        </div>
-
-        {/* Bottom stats bar */}
-        <motion.div 
-          initial={{ opacity: 0, y: 15 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.7, duration: 0.5 }}
-          className="relative z-10 w-full max-w-lg flex justify-around items-center pt-6 border-t border-white/20"
-        >
-          {[
-            { value: '12,000+', label: 'Files Tracked' },
-            { value: '50+', label: 'Departments' },
-            { value: '99.9%', label: 'Uptime' },
-          ].map((stat) => (
-            <div key={stat.label} className="text-center">
-              <div className="text-xl md:text-2xl font-black tracking-tight" style={{ color: '#ffffff' }}>{stat.value}</div>
-              <div className="text-[10px] md:text-xs font-semibold uppercase tracking-wider mt-0.5" style={{ color: '#93c5fd' }}>{stat.label}</div>
-            </div>
-          ))}
         </motion.div>
-      </div>
+      </main>
 
+      {/* Footer Bottom Bar */}
+      <footer className="relative z-10 w-full text-center pb-4 text-xs auth-text-white">
+        Enterprise Resource & Tracking System • All Rights Reserved
+      </footer>
     </div>
   );
 }
