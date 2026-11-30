@@ -169,6 +169,83 @@ export default function PublicTracking() {
             console.warn("Dexie lookup failed:", dexieErr);
           }
         }
+
+        // 3. Fallback to Activity Log if not found in File Tracking
+        if (!foundData) {
+          try {
+            const termsString = candidates.map((c) => `"${c}"`).join(",");
+            const { data: logRows, error: logError } = await supabase
+              .from("activity_log" as any)
+              .select("*")
+              .or(`diary_number.in.(${termsString}),receiving_number.in.(${termsString})`)
+              .order("created_at", { ascending: false })
+              .limit(20);
+
+            if (!logError && Array.isArray(logRows) && logRows.length > 0) {
+              const imageSet = new Set<string>();
+              const addImages = (source: any) => {
+                if (!source || typeof source !== "object") return;
+                if (Array.isArray(source.file_images)) {
+                  source.file_images.filter(Boolean).forEach((img: string) => imageSet.add(img));
+                }
+                if (typeof source.file_image === "string" && source.file_image) {
+                  imageSet.add(source.file_image);
+                }
+              };
+
+              let resolvedDiary = "";
+              let resolvedReceiving = "";
+              let resolvedSubject = "";
+
+              for (const entry of logRows) {
+                const details = entry?.details;
+                if (!resolvedDiary) {
+                  resolvedDiary =
+                    entry?.diary_number ||
+                    details?.cfo_diary_number ||
+                    details?.after?.cfo_diary_number ||
+                    details?.before?.cfo_diary_number ||
+                    "";
+                }
+                if (!resolvedReceiving) {
+                  resolvedReceiving =
+                    entry?.receiving_number ||
+                    details?.receiving_number ||
+                    details?.after?.receiving_number ||
+                    details?.before?.receiving_number ||
+                    "";
+                }
+                if (!resolvedSubject) {
+                  resolvedSubject =
+                    entry?.subject ||
+                    details?.subject ||
+                    details?.after?.subject ||
+                    details?.before?.subject ||
+                    "";
+                }
+
+                addImages(details);
+                addImages(details?.after);
+                addImages(details?.before);
+                if (Array.isArray(details?.history)) {
+                  for (const h of details.history) {
+                    addImages(h);
+                  }
+                }
+              }
+
+              foundData = {
+                cfo_diary_number: resolvedDiary || rawA || diaryNo,
+                receiving_number: resolvedReceiving || rawB || receivingNo,
+                subject: resolvedSubject || "Activity Log Record",
+                file_images: Array.from(imageSet),
+                from_activity_log: true,
+              };
+            }
+          } catch (logErr) {
+            console.warn("Activity log fallback lookup failed:", logErr);
+          }
+        }
       }
 
       if (foundData) {
